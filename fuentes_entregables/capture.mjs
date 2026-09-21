@@ -9,6 +9,7 @@ await page.getByRole('button',{name:'Estimar demanda de la ruta'}).click();
 await page.getByText('Estimación calculada').waitFor();
 await page.waitForTimeout(1000);
 await page.screenshot({path:'artifacts/interfaz.png',fullPage:true});
+await page.locator('.heatmap-card').screenshot({path:'artifacts/mapa_calor_sectorial.png'});
 const bad=await page.request.post('http://127.0.0.1:5000/',{form:{zona:0,fecha:'2026-09-19',promocion:1,demanda_lag7:100}});
 await page.setContent(await bad.text());
 await page.screenshot({path:'artifacts/error_formulario.png',fullPage:true});
