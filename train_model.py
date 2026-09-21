@@ -16,6 +16,16 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 ROOT = Path(__file__).resolve().parent
 FEATURES = ['zona', 'dia_semana', 'mes', 'promocion', 'demanda_lag7']
+SECTORS = [
+    {'sector_id': 1, 'zona': 1, 'sector': 'Centro', 'latitud': -29.95332, 'longitud': -71.33947, 'peso': .38},
+    {'sector_id': 2, 'zona': 1, 'sector': 'Guayacán', 'latitud': -29.96680, 'longitud': -71.35500, 'peso': .34},
+    {'sector_id': 3, 'zona': 1, 'sector': 'El Llano', 'latitud': -29.96000, 'longitud': -71.33500, 'peso': .28},
+    {'sector_id': 4, 'zona': 2, 'sector': 'Peñuelas', 'latitud': -29.94300, 'longitud': -71.30600, 'peso': .56},
+    {'sector_id': 5, 'zona': 2, 'sector': 'La Herradura', 'latitud': -29.98605, 'longitud': -71.36303, 'peso': .44},
+    {'sector_id': 6, 'zona': 3, 'sector': 'Tierras Blancas', 'latitud': -29.96588, 'longitud': -71.25587, 'peso': 1.0},
+    {'sector_id': 7, 'zona': 4, 'sector': 'Parte Alta', 'latitud': -29.95000, 'longitud': -71.34550, 'peso': .52},
+    {'sector_id': 8, 'zona': 4, 'sector': 'San Juan', 'latitud': -29.97000, 'longitud': -71.32500, 'peso': .48},
+]
 
 def generate_data():
     rng = np.random.default_rng(42)
@@ -30,6 +40,24 @@ def generate_data():
                 rows.append([date, zona, date.dayofweek, date.month, promo, history[-7], demand])
             history.append(demand)
     return pd.DataFrame(rows, columns=['fecha', *FEATURES, 'demanda']).sort_values(['fecha','zona']).reset_index(drop=True)
+
+
+def generate_sector_data(route_data):
+    """Desagrega cada total de ruta entre puntos sectoriales referenciales."""
+    rng = np.random.default_rng(84)
+    rows = []
+    for route in route_data.itertuples(index=False):
+        sectors = [sector for sector in SECTORS if sector['zona'] == route.zona]
+        raw = np.array([sector['peso'] * max(.72, 1 + rng.normal(0, .06)) for sector in sectors])
+        shares = raw / raw.sum()
+        for sector, share in zip(sectors, shares):
+            rows.append({
+                'fecha': route.fecha, 'sector_id': sector['sector_id'], 'sector': sector['sector'],
+                'zona': route.zona, 'latitud': sector['latitud'], 'longitud': sector['longitud'],
+                'promocion': route.promocion, 'demanda_sector': round(route.demanda * share, 3),
+                'participacion_ruta': round(float(share), 5),
+            })
+    return pd.DataFrame(rows).sort_values(['fecha', 'zona', 'sector_id']).reset_index(drop=True)
 
 def scores(y, pred):
     return {'MAE': float(mean_absolute_error(y,pred)),
@@ -53,6 +81,9 @@ def train():
     (ROOT/'artifacts').mkdir(exist_ok=True)
     df = generate_data()
     df.to_csv(ROOT/'data/demanda_sintetica.csv',index=False)
+    sector_df = generate_sector_data(df)
+    sector_df.to_csv(ROOT/'data/demanda_sector_sintetica.csv', index=False)
+    pd.DataFrame(SECTORS).to_csv(ROOT/'data/sectores_coquimbo.csv', index=False)
     dates = df.fecha.unique()
     cutoff = dates[int(len(dates)*.8)]
     dev, test = df[df.fecha < cutoff], df[df.fecha >= cutoff]
@@ -107,6 +138,9 @@ def train():
     worst_errors['fecha'] = worst_errors['fecha'].dt.strftime('%Y-%m-%d')
     result = {'datos':'SINTÉTICOS, no representan operación real de NexaFlow','semilla':42,
               'filas':len(df),'entrenamiento':len(dev),'test':len(test),
+              'filas_sectoriales':len(sector_df),'sectores_referenciales':len(SECTORS),
+              'catalogo_sectores': [{key: value for key, value in sector.items() if key != 'peso'}
+                                     for sector in SECTORS],
               'test_desde':str(pd.Timestamp(cutoff).date()),'cv':cv,'fold_dates':boundaries,
               'comparacion_modelos':candidates_summary,
               'seleccionado':selected,'test_metricas':scores(test.demanda,pred),

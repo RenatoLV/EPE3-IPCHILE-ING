@@ -1,6 +1,6 @@
 # NexaFlow · EPE 3
 
-Maqueta funcional de predicción diaria de demanda agregada por zona. **Datos sintéticos:** no representa resultados empresariales reales. No modela productos individuales ni optimiza rutas.
+Maqueta funcional de predicción diaria de demanda agregada por ruta, con desagregación sectorial sintética y visualización espacial. **Datos sintéticos:** no representa resultados empresariales reales. No modela productos individuales ni optimiza rutas.
 
 ## Inicio rápido en Windows
 
@@ -79,13 +79,15 @@ Invoke-RestMethod http://127.0.0.1:8000/predict -Method Post -ContentType 'appli
 
 ## Archivos
 
-- `train_model.py`: genera 2 años sintéticos en 4 zonas, compara regresión lineal y 4 configuraciones Random Forest. Divide por fechas completas, usa 5 ventanas temporales sobre el primer 80% y reserva el último 20% para test. Selecciona por MAE de validación.
+- `train_model.py`: genera 2 años sintéticos en 4 rutas y desagrega los totales entre 8 sectores referenciales. Compara regresión lineal y 4 configuraciones Random Forest, usa 5 ventanas temporales y reserva el último 20% para test.
 - `api.py`, `templates/api_docs.html`: API FastAPI, validación Pydantic y documentación interactiva autónoma.
 - `app.py`, `templates/index.html`: interfaz Flask adaptable a móviles, historial sintético y métricas visibles. El gráfico usa Chart.js por CDN cuando está disponible y un SVG local cuando no hay acceso a internet.
 - `test_app.py`: pruebas de entradas, integración, disponibilidad y separación temporal.
 - `benchmark.py`: 100 solicitudes con concurrencia 10 a cada servicio local.
 - `run.py`, `iniciar.ps1`, `instalar.ps1`: preparación, arranque supervisado y verificación real del flujo HTTP.
-- `data/`: conjunto sintético reproducible, semilla 42.
+- `data/demanda_sintetica.csv`: demanda diaria agregada por ruta, reproducible con semilla 42.
+- `data/demanda_sector_sintetica.csv`: desagregación sectorial; la suma por fecha y ruta conserva el total agregado.
+- `data/sectores_coquimbo.csv`: catálogo de ocho sectores, coordenadas WGS84 y ponderaciones sintéticas.
 - `artifacts/`: métricas, predicciones por fila, pruebas, medición de carga y evidencias.
 - `entregables/`: maqueta del informe en Word/PDF y presentación editable.
 - `PROTOCOLO_USABILIDAD.md`: tarea de 5 minutos y tabla vacía para 3–5 participantes reales.
@@ -96,6 +98,10 @@ Los rezagos del test usan observaciones reales del pasado simulado. El protocolo
 La interfaz presenta cuatro rutas referenciales para contextualizar el caso en Coquimbo: Centro y Guayacán, Peñuelas y La Herradura, Tierras Blancas, y Parte Alta y San Juan. El calendario deriva día de semana y mes para la API. Estas rutas no representan una división comercial real ni datos reales de demanda; deben reemplazarse o validarse antes de utilizar registros empresariales.
 
 La cifra muestra ± RMSE de test como referencia de error típico aproximado. **No es un intervalo de confianza.** La recomendación compara la predicción con el promedio de los últimos 21 registros sintéticos de la ruta. El gráfico muestra esos registros de 2024 y un punto de escenario elegido por el usuario, que puede pertenecer a otra fecha y no es una continuación temporal del historial.
+
+El mapa de calor representa el promedio de los últimos 30 días sintéticos para Centro, Guayacán, El Llano, Peñuelas, La Herradura, Tierras Blancas, Parte Alta y San Juan. Las coordenadas son puntos de referencia: La Herradura y Tierras Blancas se contrastaron con cartografía pública; los otros puntos son aproximaciones académicas dentro del sector. No son límites oficiales, direcciones de clientes ni mediciones reales. Para una implementación empresarial deben reemplazarse por centroides o recorridos autorizados del ERP/WMS o sistema de despacho.
+
+La tabla completa, el carácter de cada punto y las fuentes están en [documentacion/COORDENADAS_REFERENCIALES.md](documentacion/COORDENADAS_REFERENCIALES.md).
 
 ## Entregables de la EPE 3
 

@@ -47,7 +47,8 @@ def verify_flow():
                                     headers={'Content-Type': 'application/json'})
     with urllib.request.urlopen(request, timeout=10) as response:
         result = json.load(response)
-    form = urllib.parse.urlencode(PAYLOAD).encode()
+    form = urllib.parse.urlencode({'zona': 1, 'fecha': '2026-12-05',
+                                  'promocion': 1, 'demanda_lag7': 95.0}).encode()
     with urllib.request.urlopen('http://127.0.0.1:5000/', data=form, timeout=10) as response:
         page = response.read().decode('utf-8')
     if 'unidades estimadas' not in page or str(result['prediccion_demanda']) not in page:

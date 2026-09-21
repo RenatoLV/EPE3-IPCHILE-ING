@@ -89,6 +89,8 @@ def test_interface_explains_model_and_error(client, monkeypatch):
     assert 'RMSE medido en test'.encode() in response.data
     assert 'Últimos 21 días'.encode() in response.data
     assert '±'.encode() in response.data
+    assert 'Mapa de calor sectorial'.encode() in response.data
+    assert 'Tierras Blancas'.encode() in response.data
 
 def test_web_api_integration(client,monkeypatch):
     monkeypatch.setattr(httpx,'post',lambda url,json,timeout:client.post('/predict',json=json))
@@ -119,3 +121,17 @@ def test_segment_metrics_and_operational_examples_are_defined():
     assert len(m['mayores_errores_test']) == 10
     assert len({scenario['id'] for scenario in SCENARIOS}) == len(SCENARIOS)
     assert all(set(scenario['input']) == set(PAYLOAD) for scenario in SCENARIOS)
+
+
+def test_sector_synthetic_data_preserves_route_totals():
+    import pandas as pd
+    from pathlib import Path
+    root = Path(__file__).parent
+    route = pd.read_csv(root/'data/demanda_sintetica.csv')
+    sector = pd.read_csv(root/'data/demanda_sector_sintetica.csv')
+    catalog = pd.read_csv(root/'data/sectores_coquimbo.csv')
+    assert len(catalog) == 8
+    assert catalog[['latitud', 'longitud']].notna().all().all()
+    totals = sector.groupby(['fecha', 'zona'], as_index=False).demanda_sector.sum()
+    merged = route.merge(totals, on=['fecha', 'zona'])
+    assert (merged.demanda - merged.demanda_sector).abs().max() < .01

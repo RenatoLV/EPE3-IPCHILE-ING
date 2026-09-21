@@ -71,7 +71,7 @@ f'En el test reservado, el modelo obtuvo MAE {t["MAE"]:.2f} unidades, RMSE {t["R
 'El gráfico de residuos compara predicción y error real menos predicción, coloreado por zona. Su dispersión en torno a cero sirve como inspección visual; por sí sola no demuestra ausencia de sesgo sistemático. El análisis por zona, promoción y tipo de día está en metricas.json.'
 ]),
 ('8 Pruebas funcionales y rendimiento',[
-'La suite automatizada terminó con 22 pruebas aprobadas. Incluye predicción válida, validación de rangos y tipos, claves adicionales, cuerpos incompletos, modelo ausente, carga del formulario, comunicación web/API, caída de la API, estado de salud del flujo completo, documentación sin CDN, información visible del modelo y límites temporales.',
+'La suite automatizada terminó con 23 pruebas aprobadas. Incluye predicción válida, validación de rangos y tipos, claves adicionales, cuerpos incompletos, modelo ausente, integración web/API, documentación sin CDN, límites temporales y conservación de los totales al desagregar la demanda entre sectores.',
 'La integración de prueba utiliza TestClient para FastAPI y el cliente de Flask. Además se ejecutó el flujo real por HTTP y se capturó su resultado desde un navegador. Las pruebas no equivalen a una auditoría de seguridad ni a una evaluación con usuarios.',
 f'La medición local envió 100 solicitudes con concurrencia de 10 a cada flujo. API: {c["api"]["errores"]} errores y p95 {c["api"]["p95_ms"]:.1f} ms. Web con consulta a API: {c["web"]["errores"]} errores y p95 {c["web"]["p95_ms"]:.1f} ms. Se hizo una solicitud previa de calentamiento por flujo.',
 'Los resultados corresponden a una ejecución breve en Windows con servicios locales y sin tráfico externo. No describen capacidad sostenida, latencia de internet ni tolerancia a fallos bajo condiciones productivas. El script incluye timeout y registra solicitudes fallidas.',
@@ -102,6 +102,8 @@ f'La regresión lineal seleccionada alcanzó MAE {t["MAE"]:.2f} y RMSE {t["RMSE"
 'Scikit-learn developers. (s. f.). Cross-validation: Evaluating estimator performance. Scikit-learn. Recuperado el 14 de septiembre de 2026, de https://scikit-learn.org/stable/modules/cross_validation.html',
 'FastAPI. (s. f.). Request body. Recuperado el 14 de septiembre de 2026, de https://fastapi.tiangolo.com/tutorial/body/',
 'Pallets. (s. f.). Quickstart. Flask documentation. Recuperado el 14 de septiembre de 2026, de https://flask.palletsprojects.com/en/stable/quickstart/',
+'OpenStreetMap contributors. (2026). Datos cartográficos de Coquimbo [Conjunto de datos]. https://www.openstreetmap.org/',
+'Ministerio del Medio Ambiente. (s. f.). Anteproyecto PRC Coquimbo: sectores urbanos. https://eae.mma.gob.cl/storage/documents/04_Anteproyecto_ME_PRC_Coquimbo_V2.pdf.pdf',
 'Completar: agregar la referencia exacta de la EPE 2 y del material docente que efectivamente se utilice. Verificar autor institucional y año de la pauta contra la información del curso. No citar apuntes no revisados como respaldo de conclusiones.'
 ])]
 pages.insert(-2,('11 Evidencia visual del flujo web',[
@@ -111,6 +113,11 @@ pages.insert(-2,('11 Evidencia visual del flujo web',[
 pages.insert(-2,('12 Evidencia de API y despliegue',[
 'La documentación /docs es servida por FastAPI y funciona sin recursos externos. Incluye el contrato de POST /predict, un formulario de prueba y acceso al esquema OpenAPI generado en /openapi.json. El resultado de la prueba queda visible en la captura.',
 'Docker Compose inició dos contenedores con estados healthy: api y web. El healthcheck de web consulta /health de la API con un timeout breve, por lo que refleja la disponibilidad del flujo completo. Este estado es local y no equivale a monitoreo productivo.'
+]))
+pages.insert(-2,('13 Desagregación territorial y mapa de calor',[
+f'El conjunto ampliado contiene {m["filas_sectoriales"]} registros sectoriales sintéticos para ocho puntos referenciales. Cada total diario de ruta se reparte entre sus sectores mediante ponderaciones y una variación aleatoria reproducible con semilla independiente. La suma sectorial conserva el total de la ruta con una diferencia máxima menor a 0,01 unidades.',
+'La visualización usa latitud y longitud WGS84 para ubicar Centro, Guayacán, El Llano, Peñuelas, La Herradura, Tierras Blancas, Parte Alta y San Juan. El tamaño y color representan la demanda sectorial media de los últimos 30 días sintéticos. Los puntos sirven para el ejercicio académico y no equivalen a polígonos censales, límites oficiales, direcciones de clientes ni mediciones reales.',
+'La Herradura y Tierras Blancas se contrastaron con referencias cartográficas públicas. Los demás puntos son aproximaciones académicas dentro de los sectores nombrados. Antes de un uso empresarial se deben sustituir por geocodificación autorizada de rutas, bodegas o centroides operativos y revisar privacidad, precisión y cobertura.'
 ]))
 
 def make_residual_plot():
@@ -204,6 +211,9 @@ for title,paras in pages:
     if title=='12 Evidencia de API y despliegue':
         doc.add_picture(str(ROOT/'artifacts/api_docs.png'),width=Cm(8.8))
         doc.add_paragraph('Figura 3. Prueba interactiva de /docs en FastAPI.')
+    if title=='13 Desagregación territorial y mapa de calor':
+        doc.add_picture(str(ROOT/'artifacts/mapa_calor_sectorial.png'),width=Cm(12.5))
+        doc.add_paragraph('Figura 4. Intensidad sectorial sintética y coordenadas referenciales de Coquimbo.')
 doc.save(ROOT/'entregables/Maqueta_Informe_EPE3.docx')
 (ROOT/'build/report_content.json').write_text(json.dumps(pages,ensure_ascii=False,indent=2),encoding='utf-8')
 print('DOCX creado')

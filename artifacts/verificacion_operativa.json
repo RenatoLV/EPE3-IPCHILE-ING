@@ -14,5 +14,5 @@
     "datos": "sinteticos"
   },
   "verificacion": "POST HTTP real a API y formulario Flask; resultado coincidente",
-  "fecha_local": "2026-09-16T17:02:22-0300"
+  "fecha_local": "2026-09-21T11:55:56-0300"
 }

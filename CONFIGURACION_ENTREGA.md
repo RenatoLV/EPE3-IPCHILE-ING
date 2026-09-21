@@ -2,7 +2,7 @@
 
 ## Estado de esta versión
 
-La aplicación funciona en local con datos sintéticos reproducibles. La sesión del 16 de septiembre de 2026 verificó 22 pruebas aprobadas, una carga local de 100 solicitudes con concurrencia 10 y cero errores, y Docker Compose con API y web en estado `healthy`. Estas evidencias demuestran funcionamiento técnico local; no desempeño empresarial.
+La aplicación funciona en local con datos sintéticos reproducibles. La versión territorial verificó 23 pruebas, incluida la conservación de totales al desagregar ocho sectores. La ejecución Docker del 16 de septiembre quedó documentada; después de estos cambios debe repetirse en el equipo de presentación porque Docker Desktop estaba apagado durante la actualización territorial.
 
 ## Antes de la demostración
 

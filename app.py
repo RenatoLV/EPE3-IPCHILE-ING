@@ -40,6 +40,30 @@ def route_history(zone):
         return []
 
 
+def sector_heatmap():
+    """Promedio de los últimos 30 días sintéticos por punto sectorial."""
+    try:
+        with (ROOT/'data/demanda_sector_sintetica.csv').open(encoding='utf-8', newline='') as source:
+            rows = list(csv.DictReader(source))
+        last_dates = sorted({row['fecha'][:10] for row in rows})[-30:]
+        grouped = {}
+        for row in rows:
+            if row['fecha'][:10] not in last_dates:
+                continue
+            key = int(row['sector_id'])
+            item = grouped.setdefault(key, {'sector_id': key, 'sector': row['sector'],
+                'zona': int(row['zona']), 'latitud': float(row['latitud']),
+                'longitud': float(row['longitud']), 'values': []})
+            item['values'].append(float(row['demanda_sector']))
+        result = []
+        for item in grouped.values():
+            item['demanda_media_30d'] = round(sum(item.pop('values'))/30, 1)
+            result.append(item)
+        return sorted(result, key=lambda item: item['sector_id'])
+    except (OSError, ValueError, KeyError):
+        return []
+
+
 def fecha_humana(value):
     selected = datetime.strptime(value, '%Y-%m-%d').date()
     return f'{DIAS[selected.weekday()].capitalize()} {selected.day} de {MESES[selected.month - 1]} de {selected.year}'
@@ -86,6 +110,7 @@ def index():
     zone_id = zone_id if zone_id in ZONAS else 1
     metrics = model_context()
     history = route_history(zone_id)
+    heatmap = sector_heatmap()
     average = round(sum(row['demanda'] for row in history)/len(history), 1) if history else None
     rmse = metrics.get('test_metricas', {}).get('RMSE')
     recommendation = None
@@ -100,6 +125,7 @@ def index():
     return render_template('index.html', values=values, result=result, error=error,
                            zonas=ZONAS, zona_seleccionada=ZONAS[zone_id],
                            fecha_humana=date_label, metrics=metrics, history=history,
+                           heatmap=heatmap,
                            average=average, recommendation=recommendation,
                            rmse=round(rmse, 1) if rmse is not None else None), status
 
