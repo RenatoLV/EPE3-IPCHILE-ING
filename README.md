@@ -149,3 +149,6 @@ Consulta `CONFIGURACION_ENTREGA.md` antes de presentar: reúne los comandos de d
 - Flask: https://flask.palletsprojects.com/en/stable/quickstart/
 
 Las cifras incluidas en el texto original del usuario se sustituyeron por resultados de esta ejecución. La pauta admite Flask o FastAPI para API, aunque también enumera FastAPI como herramienta: este proyecto usa ambos.
+
+
+// En este proyecto podremos predecir la logistica de distribución de toda la cuarta región usando IA.
