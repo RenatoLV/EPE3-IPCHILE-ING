@@ -1,6 +1,10 @@
-# NexaFlow · EPE 3
+# NexaFlow
 
-Maqueta funcional de predicción diaria de demanda agregada por ruta, con desagregación sectorial sintética y visualización espacial. **Datos sintéticos:** no representa resultados empresariales reales. No modela productos individuales ni optimiza rutas.
+Predice la demanda diaria de cuatro rutas de reparto en Coquimbo y la muestra en un mapa por sector. Proyecto académico de IPCHILE, hecho con scikit-learn, FastAPI y Flask.
+
+**Usa datos sintéticos:** no representa resultados de una empresa real. No predice productos individuales ni optimiza rutas.
+
+![Interfaz de NexaFlow](artifacts/interfaz.png)
 
 ## Inicio rápido en Windows
 
@@ -52,13 +56,13 @@ Terminal 3, evidencia de carga:
 .\.venv\Scripts\python.exe benchmark.py
 ```
 
-Para generar ejemplos de predicción que puedes mostrar en el informe y la presentación, deja la aplicación iniciada y usa otra terminal:
+Para generar tres ejemplos de predicción, deja la aplicación iniciada y usa otra terminal:
 
 ```powershell
 .\.venv\Scripts\python.exe ejemplos_operativos.py
 ```
 
-Guarda tres escenarios distintos y sus respuestas en `artifacts/ejemplos_operativos.json`. El archivo se genera en tu equipo y no se versiona para evitar presentar una ejecución antigua como evidencia final.
+Las respuestas quedan en `artifacts/ejemplos_operativos.json`.
 
 ## Contrato de la API
 
@@ -109,26 +113,7 @@ La tabla completa, el carácter de cada punto y las fuentes están en [documenta
 - [Informe en PDF](entregables/Maqueta_Informe_EPE3.pdf)
 - [Presentación ejecutiva en PowerPoint](entregables/Presentacion_EPE3.pptx)
 
-Los tres archivos están versionados en GitHub junto al código. Antes de la entrega académica, completa los datos de portada, confirma la continuidad con EPE 2 y agrega resultados de usabilidad obtenidos con personas reales; consulta [CHECKLIST_ENTREGA_FINAL.md](CHECKLIST_ENTREGA_FINAL.md).
-
-La [pauta original de la actividad](documentacion/P_ACTIVIDAD_2024_VF.pdf) también está en el repositorio. Las capturas de la web, de `/docs`, del caso de error y de la vista móvil, junto con el ejemplo JSON de API, están en [artifacts/](artifacts/). Las capturas son evidencia de la ejecución del 16 de septiembre de 2026; el informe y la presentación las incorporan.
-
-Los [scripts auxiliares de los entregables](fuentes_entregables/) también se conservaron para continuar la documentación en otro equipo. Los archivos editables Word y PowerPoint son suficientes para revisarlos sin esos scripts.
-
-## GitHub y entrega
-
-Repositorio: https://github.com/RenatoLV/EPE3-IPCHILE-ING. Para seguir trabajando desde otro equipo:
-
-```powershell
-git clone https://github.com/RenatoLV/EPE3-IPCHILE-ING.git
-cd EPE3-IPCHILE-ING
-docker compose up --build -d --wait
-docker compose ps
-```
-
-El contenedor se reconstruye desde el Dockerfile y los archivos del repositorio. Iniciar sesión en Docker Desktop no traslada automáticamente los contenedores del otro equipo. Antes de entregar, confirma acceso del docente al enlace, completa los datos personales y aplica las pruebas de usabilidad; los resultados de estas pruebas deben ser reales.
-
-No hay que copiar `.venv`, `build`, `logs`, cachés ni la imagen local de Docker: se regeneran en el otro equipo. Para seguir trabajando, ejecuta `git pull` antes de editar y, al terminar, `git add .`, `git commit -m "Describe el cambio"` y `git push`. Verifica que el nuevo commit aparezca en GitHub. Si vas a modificar el informe o la presentación, edita los archivos de `entregables/` y súbelos junto al código.
+La [pauta de la actividad](documentacion/P_ACTIVIDAD_2024_VF.pdf) está en el repositorio, y las capturas del 16 de septiembre de 2026 están en [artifacts/](artifacts/). Los pendientes de la entrega están en [CHECKLIST_ENTREGA_FINAL.md](CHECKLIST_ENTREGA_FINAL.md).
 
 ## Docker
 
@@ -140,15 +125,10 @@ docker compose up --build
 
 Abre `http://127.0.0.1:5000` y `http://127.0.0.1:8000/docs`. Confirma que ambos servicios están saludables con `docker compose ps` y detén los contenedores con `docker compose down`. La configuración crea el conjunto y modelo sintéticos durante la construcción. Si incorporas datos reales, no los copies al contenedor ni al repositorio sin autorización.
 
-Consulta `CONFIGURACION_ENTREGA.md` antes de presentar: reúne los comandos de demostración, la estructura mínima de datos reales y los pendientes obligatorios del informe.
+[CONFIGURACION_ENTREGA.md](CONFIGURACION_ENTREGA.md) reúne los comandos de demostración y el formato que necesitan los datos reales. Para continuar en otro computador, sigue [TRASPASO_OTRO_EQUIPO.md](TRASPASO_OTRO_EQUIPO.md).
 
 ## Fuentes técnicas
 
 - Scikit-learn: https://scikit-learn.org/stable/modules/cross_validation.html
 - FastAPI: https://fastapi.tiangolo.com/tutorial/body/
 - Flask: https://flask.palletsprojects.com/en/stable/quickstart/
-
-Las cifras incluidas en el texto original del usuario se sustituyeron por resultados de esta ejecución. La pauta admite Flask o FastAPI para API, aunque también enumera FastAPI como herramienta: este proyecto usa ambos.
-
-
-// En este proyecto podremos predecir la logistica de distribución de toda la cuarta región usando IA.
